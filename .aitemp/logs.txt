@@ -1,0 +1,34 @@
+2025-08-16 18:26:04,616 - INFO - Starting processing in directory: /Users/jakob/Code/Git/login-social-npm
+2025-08-16 18:26:04,616 - INFO - Output files will be created in: /Users/jakob/Code/Git/login-social-npm/.aitemp
+2025-08-16 18:26:04,616 - INFO - Generating lean structure file...
+2025-08-16 18:26:04,619 - INFO - Generating normal structure file...
+2025-08-16 18:26:04,620 - INFO - Generating full structure file...
+2025-08-16 18:26:04,622 - INFO - Processing all directories recursively...
+2025-08-16 18:26:04,622 - INFO - Entering directory: /Users/jakob/Code/Git/login-social-npm
+2025-08-16 18:26:04,622 - INFO - Skipping excluded file: /Users/jakob/Code/Git/login-social-npm/.gitignore
+2025-08-16 18:26:04,622 - INFO - Skipping excluded file: /Users/jakob/Code/Git/login-social-npm/tsconfig.json
+2025-08-16 18:26:04,623 - INFO - Processing file: /Users/jakob/Code/Git/login-social-npm/README.md
+2025-08-16 18:26:04,624 - INFO - Processing file: /Users/jakob/Code/Git/login-social-npm/package.json
+2025-08-16 18:26:04,627 - INFO - Entering directory: /Users/jakob/Code/Git/login-social-npm/examples
+2025-08-16 18:26:04,628 - INFO - Skipping excluded file: /Users/jakob/Code/Git/login-social-npm/examples/server-side-token-exchange.ts
+2025-08-16 18:26:04,628 - INFO - Processing file: /Users/jakob/Code/Git/login-social-npm/examples/basic-usage.ts
+2025-08-16 18:26:04,629 - INFO - Entering directory: /Users/jakob/Code/Git/login-social-npm/src
+2025-08-16 18:26:04,629 - INFO - Processing file: /Users/jakob/Code/Git/login-social-npm/src/utils.ts
+2025-08-16 18:26:04,630 - INFO - Processing file: /Users/jakob/Code/Git/login-social-npm/src/types.ts
+2025-08-16 18:26:04,630 - INFO - Processing file: /Users/jakob/Code/Git/login-social-npm/src/index.ts
+2025-08-16 18:26:04,631 - INFO - Processing file: /Users/jakob/Code/Git/login-social-npm/src/GoogleOAuth.ts
+2025-08-16 18:26:04,632 - INFO - Total files processed: 7
+2025-08-16 18:26:04,632 - INFO - Reading README from: /Users/jakob/Code/Git/login-social-npm/README.md
+2025-08-16 18:26:04,632 - INFO - README content saved to: /Users/jakob/Code/Git/login-social-npm/.aitemp/readme.txt
+2025-08-16 18:26:04,632 - INFO - Checking for general extra commands in /Users/jakob/Code/Programs/iCLI/klessa/extra_commands
+2025-08-16 18:26:04,632 - INFO - Running extra command: /Users/jakob/Code/Programs/iCLI/klessa/extra_commands/save_git_diffs.sh
+2025-08-16 18:26:04,706 - INFO - Successfully ran /Users/jakob/Code/Programs/iCLI/klessa/extra_commands/save_git_diffs.sh
+2025-08-16 18:26:04,707 - INFO - Adding commit_diff.patch to enhanced output
+2025-08-16 18:26:04,707 - INFO - Adding commit_changed_files.txt to enhanced output
+2025-08-16 18:26:04,707 - INFO - Enhanced output file created at: /Users/jakob/Code/Git/login-social-npm/.aitemp/output_all.md
+2025-08-16 18:26:04,707 - INFO - Processing completed
+2025-08-16 18:26:04,707 - INFO - Lean structure file generated at: /Users/jakob/Code/Git/login-social-npm/.aitemp/structure_lean.md
+2025-08-16 18:26:04,707 - INFO - Normal structure file generated at: /Users/jakob/Code/Git/login-social-npm/.aitemp/structure.md
+2025-08-16 18:26:04,707 - INFO - Full structure file generated at: /Users/jakob/Code/Git/login-social-npm/.aitemp/structure_all.md
+2025-08-16 18:26:04,707 - INFO - Output file generated at: /Users/jakob/Code/Git/login-social-npm/.aitemp/output.md
+2025-08-16 18:26:04,707 - INFO - Enhanced output file generated at: /Users/jakob/Code/Git/login-social-npm/.aitemp/output_all.md
