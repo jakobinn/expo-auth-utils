@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# Publish script for @jakobinn/secure-google-oauth
+# Publish script for @jakobinn/expo-auth-utils
 # This script helps with versioning and publishing
 
 set -e
 
-echo "🚀 Publishing expo-server-auth"
+echo "🚀 Publishing @jakobinn/expo-auth-utils"
 
 # Check if we're on main branch
 if [[ $(git branch --show-current) != "main" ]]; then
@@ -56,7 +56,7 @@ echo "📤 Publishing to npm..."
 npm publish
 
 echo "✅ Package published successfully!"
-echo "🔗 View package: https://www.npmjs.com/package/expo-server-auth"
+echo "🔗 View package: https://www.npmjs.com/package/@jakobinn/expo-auth-utils"
 
 # Create git tag
 read -p "Create git tag for this version? (y/N): " -n 1 -r

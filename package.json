@@ -1,6 +1,6 @@
 {
   "name": "@jakobinn/expo-auth-utils",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Secure Google OAuth for web applications using the PKCE flow.",
   "license": "MIT",
   "type": "module",
@@ -28,9 +28,13 @@
     "lint": "echo 'No linting configured yet'",
     "test": "echo 'No tests configured yet'"
   },
-  "peerDependencies": {},
+  "peerDependencies": {
+    "expo-linking": "*",
+    "expo-web-browser": "*"
+  },
   "dependencies": {},
   "devDependencies": {
+    "@types/react-native": "*",
     "tsup": "^8.0.1",
     "typescript": "^5.5.4"
   },

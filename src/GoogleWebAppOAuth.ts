@@ -1,4 +1,4 @@
-import { WebGoogleOAuthConfig, AuthResult } from './types';
+import { WebGoogleOAuthConfig, WebAuthResult } from './types';
 import { generatePKCEParams, generateRandomString } from './utils';
 import { storage } from './storage';
 
@@ -32,7 +32,7 @@ export class GoogleWebAppOAuth {
     window.location.href = `${this.GOOGLE_AUTH_ENDPOINT}?${params.toString()}`;
   }
 
-  public handleRedirect(): AuthResult {
+  public handleRedirect(): WebAuthResult {
     const params = new URLSearchParams(window.location.search);
     const code = params.get('code');
     const state = params.get('state');
