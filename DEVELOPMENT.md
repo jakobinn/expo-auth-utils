@@ -1,174 +1,182 @@
 # Development Guide
 
-This document provides information for developers who want to contribute to or maintain the `expo-server-auth` package.
+This guide covers the development workflow for the `@torio/google-auth-web` package.
 
-## Prerequisites
+## Package Overview
 
-- Node.js 18+ 
-- npm 8+
-- Git
-
-## Setup
-
-1. Clone the repository:
-```bash
-git clone https://github.com/torio/expo-server-auth.git
-cd expo-server-auth
-```
-
-2. Install dependencies:
-```bash
-npm install
-```
-
-## Development Commands
-
-### Build
-```bash
-npm run build
-```
-Builds the package for production with TypeScript declarations.
-
-### Development Mode
-```bash
-npm run dev
-```
-Builds the package in watch mode for development.
-
-### Type Checking
-```bash
-npm run type-check
-```
-Runs TypeScript compiler to check for type errors without emitting files.
-
-### Clean
-```bash
-npm run clean
-```
-Removes the `dist` directory.
+`@torio/google-auth-web` is a secure, reusable NPM package for handling Google OAuth in web applications using the PKCE (Proof Key for Code Exchange) flow. It provides a simple interface for implementing secure Google authentication in any web application.
 
 ## Project Structure
 
 ```
+torio-google-auth-web/
 ├── src/
-│   └── index.ts          # Main package entry point
+│   ├── GoogleWebAppOAuth.ts   # Main OAuth class
+│   ├── storage.ts             # Session storage helper
+│   ├── types.ts               # TypeScript interfaces
+│   ├── utils.ts               # PKCE utility functions
+│   └── index.ts               # Main exports
 ├── examples/
-│   ├── basic-usage.ts    # Basic usage examples
+│   ├── basic-usage.ts         # Basic usage examples
 │   └── server-side-token-exchange.ts  # Server implementation examples
-├── dist/                 # Built package files (generated)
-├── scripts/
-│   └── publish.sh        # Publishing helper script
-├── package.json          # Package configuration
-├── tsconfig.json         # TypeScript configuration
-├── README.md             # Package documentation
-├── CHANGELOG.md          # Version history
-└── DEVELOPMENT.md        # This file
+├── package.json               # Package configuration
+├── tsconfig.json              # TypeScript configuration
+└── README.md                  # Documentation
+```
+
+## Development Setup
+
+### Prerequisites
+
+- Node.js 16+ 
+- npm or yarn
+- TypeScript knowledge
+
+### Installation
+
+```bash
+# Clone the repository
+git clone <repository-url>
+cd torio-google-auth-web
+
+# Install dependencies
+npm install
+```
+
+### Development Commands
+
+```bash
+# Build the package
+npm run build
+
+# Development mode with watch
+npm run dev
+
+# Type checking
+npm run type-check
+
+# Clean build artifacts
+npm run clean
 ```
 
 ## Architecture
 
-The package implements a server-brokered OAuth flow:
+### Core Components
 
-1. **Client Initialization**: Creates a client with server URL and app scheme
-2. **Auth Initiation**: Opens system browser to server's OAuth endpoint
-3. **User Consent**: User authenticates with Google via your server
-4. **Code Exchange**: Server exchanges Google code for your app's session token
-5. **Result**: Client receives the final token and user data
+1. **GoogleWebAppOAuth**: Main class that handles the OAuth flow
+2. **PKCE Utils**: Functions for generating secure code verifiers and challenges
+3. **Storage Helper**: Manages OAuth state during redirects using sessionStorage
+4. **Type Definitions**: TypeScript interfaces for configuration and results
 
-## Key Components
+### OAuth Flow
 
-### `SecureMobileOAuthClient`
-Main class that handles the OAuth flow. It never directly communicates with Google - only with your server.
+1. **Initiation**: User clicks sign-in → `signIn()` method generates PKCE params and redirects to Google
+2. **Authorization**: Google authenticates user and redirects back with authorization code
+3. **Callback Processing**: `handleRedirect()` method validates state and returns code + verifier
+4. **Token Exchange**: Client sends code + verifier to server for final token exchange
 
-### `OAuthError`
-Custom error class with error codes for different failure scenarios.
+### Security Features
 
-### Configuration
-Flexible configuration system supporting custom endpoints, parameters, and strategies.
+- **PKCE Flow**: Prevents authorization code interception
+- **State Parameter**: CSRF protection with cryptographically secure random state
+- **Session Storage**: Temporary storage that's automatically cleared
+- **No Client Secrets**: Package never handles sensitive OAuth credentials
 
 ## Testing
 
-Currently, the package doesn't have automated tests. To test manually:
+### Manual Testing
 
-1. Build the package: `npm run build`
-2. Use in a test React Native/Expo project
-3. Verify the OAuth flow works end-to-end
+1. **Build the package**: `npm run build`
+2. **Test in a web app**: Import and use in a test web application
+3. **Verify OAuth flow**: Test the complete sign-in → callback → token exchange cycle
 
-## Publishing
+### Testing Considerations
 
-### Prerequisites
-- Must be on `main` branch
-- Working directory must be clean
-- Must be logged into npm (`npm login`)
+- Test in different browsers (Chrome, Firefox, Safari, Edge)
+- Verify PKCE parameters are correctly generated and validated
+- Test error handling (invalid state, missing parameters, etc.)
+- Verify session storage is properly managed
 
-### Using the Publish Script
-```bash
-./scripts/publish.sh
-```
+## Building and Publishing
 
-The script will:
-- Check prerequisites
-- Build the package
-- Run type checking
-- Show what will be published
-- Publish to npm
-- Optionally create a git tag
+### Build Process
 
-### Manual Publishing
+The package uses `tsup` for building:
+
 ```bash
 npm run build
-npm publish
 ```
 
-## Version Management
+This generates:
+- `dist/index.js` (ESM)
+- `dist/index.cjs` (CommonJS) 
+- `dist/index.d.ts` (TypeScript declarations)
 
-Follow [Semantic Versioning](https://semver.org/):
+### Publishing
 
-- **Patch** (0.1.x): Bug fixes and minor improvements
-- **Minor** (0.x.0): New features, backward compatible
-- **Major** (x.0.0): Breaking changes
+```bash
+# Build and publish
+npm run prepublishOnly
+npm publish
 
-Update `CHANGELOG.md` for each release.
+# Or use the publish script
+npm run publish
+```
+
+## Browser Compatibility
+
+The package requires modern browsers with support for:
+- Web Crypto API (`crypto.subtle`)
+- `sessionStorage`
+- `URLSearchParams`
+- `TextEncoder`
+
+**Supported browsers**: Chrome 60+, Firefox 55+, Safari 11+, Edge 79+
 
 ## Contributing
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Ensure the build passes: `npm run build`
-5. Submit a pull request
+### Code Style
 
-## Code Style
+- Use TypeScript for all new code
+- Follow existing naming conventions
+- Add JSDoc comments for public methods
+- Ensure all exports are properly typed
 
-- Use TypeScript for all source code
-- Follow the existing code style
-- Add JSDoc comments for public APIs
-- Keep functions focused and single-purpose
+### Adding Features
 
-## Dependencies
+1. **Update types**: Add new interfaces to `types.ts`
+2. **Implement logic**: Add methods to `GoogleWebAppOAuth` class
+3. **Update exports**: Export new types/functions in `index.ts`
+4. **Add examples**: Update example files to demonstrate new features
+5. **Update docs**: Modify README.md and other documentation
 
-### Peer Dependencies
-- `expo-linking`: For deep link handling
-- `expo-web-browser`: For system browser authentication
-- `react-native`: Core React Native functionality
-- `expo`: Expo framework
+### Breaking Changes
 
-### Dev Dependencies
-- `tsup`: Build tool for TypeScript libraries
-- `typescript`: TypeScript compiler
+When making breaking changes:
+1. Update version number in `package.json`
+2. Document changes in `CHANGELOG.md`
+3. Update README.md with migration guide
+4. Test thoroughly in consuming applications
 
-## Security Considerations
+## Troubleshooting
 
-- Never expose OAuth client secrets in client code
-- Always use HTTPS for server communication
-- Implement proper state validation on the server
-- Use PKCE for enhanced security
-- Set appropriate timeouts for auth flows
+### Common Issues
 
-## Support
+1. **Build errors**: Ensure TypeScript configuration includes DOM types
+2. **Runtime errors**: Verify browser compatibility requirements
+3. **OAuth failures**: Check Google OAuth configuration (client ID, redirect URI)
+4. **Type errors**: Ensure all imports/exports are properly typed
 
-For issues and questions:
-- Check the [README.md](./README.md) for usage examples
-- Review the [examples](./examples/) directory
-- Open an issue on GitHub
-- Check the [CHANGELOG.md](./CHANGELOG.md) for recent changes
+### Debug Mode
+
+For debugging, you can:
+- Use browser dev tools to inspect sessionStorage
+- Add console.log statements in the OAuth flow
+- Check network tab for OAuth redirects
+- Verify PKCE parameters in the authorization URL
+
+## Resources
+
+- [OAuth 2.0 PKCE RFC](https://tools.ietf.org/html/rfc7636)
+- [Google OAuth 2.0 Documentation](https://developers.google.com/identity/protocols/oauth2)
+- [Web Crypto API Documentation](https://developer.mozilla.org/en-US/docs/Web/API/Web_Crypto_API)

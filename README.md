@@ -1,140 +1,212 @@
-# Expo Server Auth
+# @torio/google-auth-web
 
-A secure, server-brokered OAuth client for **Expo/React Native** apps. It uses the recommended native pattern:
--   System browser (`ASWebAuthenticationSession` / Chrome Custom Tabs) via `expo-web-browser`.
--   A server-side PKCE flow.
--   A **one-time code** exchange to securely retrieve tokens.
+A secure, reusable NPM package for handling Google OAuth in web applications using the PKCE (Proof Key for Code Exchange) flow.
 
-This package **never** interacts with Google directly and does not handle client secrets, ensuring your app remains secure and compliant with modern OAuth standards.
+## Features
+
+- **Secure PKCE Flow**: Implements the OAuth 2.0 PKCE extension for enhanced security
+- **TypeScript Support**: Full TypeScript definitions included
+- **Browser Compatible**: Works in all modern browsers with Web Crypto API support
+- **Session Storage**: Automatically manages state during OAuth redirects
+- **CSRF Protection**: Built-in state parameter validation
+- **Zero Dependencies**: Lightweight package with no external dependencies
 
 ## Installation
 
 ```bash
-npm install expo-server-auth
-
-# This package relies on peer dependencies you likely already have:
-# expo, expo-linking, expo-web-browser, react-native
+npm install @torio/google-auth-web
 ```
 
-### Configuration
+## Quick Start
 
-Ensure your `app.json` (or `app.config.js`) has a deep-link scheme configured:
+### 1. Initialize the OAuth Client
 
-```json
-{
-  "expo": {
-    "scheme": "com.yourcompany.yourapp"
-  }
+```typescript
+import { GoogleWebAppOAuth } from '@torio/google-auth-web';
+
+const oauth = new GoogleWebAppOAuth({
+  clientId: 'your-google-client-id.apps.googleusercontent.com',
+  redirectUri: 'https://yourapp.com/auth/callback',
+  scopes: ['openid', 'profile', 'email'],
+});
+```
+
+### 2. Start the Sign-In Process
+
+```typescript
+// This will redirect the user to Google's login page
+await oauth.signIn();
+```
+
+### 3. Handle the Callback
+
+On your callback page (e.g., `/auth/callback`):
+
+```typescript
+import { GoogleWebAppOAuth } from '@torio/google-auth-web';
+
+const oauth = new GoogleWebAppOAuth({
+  clientId: 'your-google-client-id.apps.googleusercontent.com',
+  redirectUri: 'https://yourapp.com/auth/callback',
+  scopes: ['openid', 'profile', 'email'],
+});
+
+try {
+  const { code, codeVerifier } = oauth.handleRedirect();
+  
+  // Send code and codeVerifier to your server for token exchange
+  const response = await fetch('/api/auth/google/exchange', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ code, codeVerifier }),
+  });
+  
+  const { token, user } = await response.json();
+  // Handle successful authentication
+} catch (error) {
+  // Handle authentication errors
+  console.error('OAuth error:', error.message);
 }
 ```
 
-## Server Requirements
+## Complete Example
 
-This client is designed to work with a backend that provides two specific endpoints:
+### Login Page (`/login`)
 
-1.  **Initiate Endpoint**: `GET /api/auth/google/mobile`
-    -   Receives a `?returnUrl=` query parameter from this client.
-    -   Must perform the PKCE challenge generation.
-    -   Redirects the user to Google's OAuth consent screen.
-    -   After user consent, Google redirects back to your server's callback URL.
-    -   Your server then redirects the user back to the provided `returnUrl` with `?code=<one_time_code>&state=<state_value>`.
+```tsx
+"use client";
+import { GoogleWebAppOAuth } from '@torio/google-auth-web';
 
-2.  **Exchange Endpoint**: `POST /api/auth/mobile/exchange`
-    -   Receives a JSON body: `{ "code": "...", "state": "..." }`.
-    -   Validates the one-time code and state.
-    -   Returns a JSON payload with the final session token and user data: `{ "token": "...", "user": { ... } }`.
-
-These are the same endpoints implemented in your backend server.
-
-## Usage
-
-Instantiate the client once and reuse it throughout your app.
-
-```typescript
-import { SecureMobileOAuthClient } from 'expo-server-auth';
-
-// --- Configuration (do this once) ---
-const oauthClient = new SecureMobileOAuthClient({
-  // Your app's deep link scheme
-  scheme: 'com.yourcompany.yourapp',
-
-  // The base URL of YOUR authentication server
-  serverUrl: 'https://your-auth-server.com',
-
-  // (Optional) Add parameters to every sign-in request.
-  // Useful for multi-tenant servers.
-  defaultInitiateParams: { appId: 'yourapp' },
+const oauth = new GoogleWebAppOAuth({
+  clientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!,
+  redirectUri: 'http://localhost:3000/auth/callback',
+  scopes: ['openid', 'profile', 'email'],
 });
 
+export default function LoginPage() {
+  const handleLogin = async () => {
+    try {
+      await oauth.signIn(); // Redirects to Google
+    } catch (error) {
+      console.error("OAuth initiation failed", error);
+    }
+  };
 
-// --- Triggering Sign-In (e.g., in a component) ---
-const handleSignIn = async () => {
-  try {
-    const { token, user } = await oauthClient.signIn({
-      // You can also add params for a specific sign-in call
-      // params: { anotherParam: 'value' },
-      onSuccess: (data) => console.log('Successfully signed in!', data.user),
-      onError: (error) => console.warn('Authentication failed:', error.message),
-    });
-
-    // Now you have the token and user object
-    // Store them in your app's state management (Zustand, Redux, etc.)
-
-  } catch (error) {
-    // This will catch errors if the user cancels or if something else goes wrong.
-    // The onError callback is also called.
-    console.log('Sign-in process was cancelled or failed.');
-  }
-};
+  return (
+    <div>
+      <h1>Sign In</h1>
+      <button onClick={handleLogin}>
+        Sign in with Google
+      </button>
+    </div>
+  );
+}
 ```
 
-## API
+### Callback Page (`/auth/callback`)
 
-### `new SecureMobileOAuthClient(config)`
+```tsx
+"use client";
+import { useEffect } from 'react';
+import { GoogleWebAppOAuth } from '@torio/google-auth-web';
 
-Creates a new client instance.
+const oauth = new GoogleWebAppOAuth({
+  clientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!,
+  redirectUri: 'http://localhost:3000/auth/callback',
+  scopes: ['openid', 'profile', 'email'],
+});
 
-**Config Options:**
+async function exchangeCodeOnServer(code: string, codeVerifier: string) {
+  const response = await fetch('/api/auth/google/exchange', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ code, codeVerifier }),
+  });
 
-| Option                  | Type                      | Required | Description                                                                 |
-| ----------------------- | ------------------------- | :------: | --------------------------------------------------------------------------- |
-| `scheme`                | `string`                  |   Yes    | Your app's deep link scheme.                                                |
-| `serverUrl`             | `string`                  |   Yes    | The base URL of your backend server.                                        |
-| `callbackPath`          | `string`                  |    No    | The path for the deep link callback. **Default:** `'auth'`.                 |
-| `returnUrlStrategy`     | `'native' \| 'linking'`   |    No    | Strategy for generating the return URL. **Default:** `'native'`.            |
-| `endpoints`             | `Partial<OAuthEndpoints>` |    No    | Override default server endpoint paths.                                     |
-| `defaultInitiateParams` | `Record<string, any>`     |    No    | Default query params for the `/initiate` endpoint (e.g., `appId`).          |
-| `timeoutMs`             | `number`                  |    No    | Timeout in milliseconds for the entire flow. **Default:** `90000`.          |
+  if (!response.ok) {
+    throw new Error('Failed to exchange code for token');
+  }
+  return response.json();
+}
 
-### `await client.signIn(options)`
+export default function AuthCallbackPage() {
+  useEffect(() => {
+    const processAuth = async () => {
+      try {
+        const { code, codeVerifier } = oauth.handleRedirect();
+        console.log("Received code, exchanging for token...");
+        
+        const { jwt, user } = await exchangeCodeOnServer(code, codeVerifier);
+        console.log("Authentication successful!", { jwt, user });
+        
+        // Redirect to dashboard or set user state
+        window.location.href = '/dashboard';
+      } catch (error) {
+        console.error("OAuth callback failed:", error);
+        window.location.href = '/login?error=' + encodeURIComponent(error.message);
+      }
+    };
+    
+    processAuth();
+  }, []);
 
-Starts the authentication flow.
+  return <div>Processing authentication...</div>;
+}
+```
 
-**Sign-In Options:**
+## API Reference
 
-| Option      | Type                         | Description                               |
-| ----------- | ---------------------------- | ----------------------------------------- |
-| `params`    | `Record<string, any>`        | Extra query params for this specific call.|
-| `onSuccess` | `(payload) => void`          | Callback on successful authentication.    |
-| `onError`   | `(error) => void`            | Callback on any error or cancellation.    |
+### `GoogleWebAppOAuth`
 
-**Returns:**
-A `Promise<ExchangeResponse>` that resolves with `{ token, user, ... }` or rejects with an `OAuthError`.
+#### Constructor
 
-**Error Codes:**
-- `CANCELLED`: The user closed the browser session.
-- `OAUTH_SERVER_ERROR`: Your server or Google returned an error in the URL.
-- `MISSING_PARAMS`: The callback URL from your server was missing `code` or `state`.
-- `EXCHANGE_FAILED`: The POST request to your `/exchange` endpoint failed.
+```typescript
+new GoogleWebAppOAuth(config: WebGoogleOAuthConfig)
+```
+
+#### Configuration
+
+```typescript
+interface WebGoogleOAuthConfig {
+  clientId: string;           // Your Google OAuth client ID
+  redirectUri: string;        // Your app's callback URL
+  scopes: string[];           // Array of OAuth scopes
+}
+```
+
+#### Methods
+
+##### `signIn(): Promise<void>`
+
+Initiates the OAuth flow by redirecting the user to Google's authorization page.
+
+##### `handleRedirect(): AuthResult`
+
+Processes the OAuth callback and returns the authorization code and PKCE verifier.
+
+```typescript
+interface AuthResult {
+  code: string;           // Authorization code from Google
+  codeVerifier: string;   // PKCE code verifier for server exchange
+}
+```
 
 ## Security Features
 
-- **No Client Secrets**: Your app never handles OAuth client secrets
-- **PKCE Flow**: Uses Proof Key for Code Exchange for enhanced security
-- **One-Time Codes**: Short-lived codes that are exchanged server-side
-- **State Validation**: CSRF protection through state parameter validation
-- **Ephemeral Sessions**: Uses `preferEphemeralSession` for enhanced privacy
-- **Timeout Protection**: Configurable timeout to prevent hanging auth flows
+- **PKCE Flow**: Prevents authorization code interception attacks
+- **State Parameter**: CSRF protection with cryptographically secure random state
+- **Session Storage**: Temporary storage that's cleared after use
+- **Automatic Cleanup**: Stored data is automatically cleared after callback processing
+
+## Browser Compatibility
+
+This package requires browsers that support:
+- Web Crypto API (`crypto.subtle`)
+- `sessionStorage`
+- `URLSearchParams`
+- `TextEncoder`
+
+Most modern browsers (Chrome 60+, Firefox 55+, Safari 11+, Edge 79+) support these features.
 
 ## Development
 
@@ -145,8 +217,11 @@ npm install
 # Build the package
 npm run build
 
-# Watch mode for development
+# Development mode with watch
 npm run dev
+
+# Type checking
+npm run type-check
 ```
 
 ## License

@@ -1,7 +1,7 @@
 {
-  "name": "expo-server-auth",
-  "version": "0.1.0",
-  "description": "A secure, server-brokered OAuth client for Expo/React Native using the system browser and a one-time-code exchange.",
+  "name": "@torio/google-auth-web",
+  "version": "1.0.0",
+  "description": "Secure Google OAuth for web applications using the PKCE flow.",
   "license": "MIT",
   "type": "module",
   "main": "dist/index.cjs",
@@ -28,34 +28,28 @@
     "lint": "echo 'No linting configured yet'",
     "test": "echo 'No tests configured yet'"
   },
-  "peerDependencies": {
-    "expo-linking": "*",
-    "expo-web-browser": "*",
-    "react-native": "*",
-    "expo": "*"
-  },
+  "peerDependencies": {},
   "dependencies": {},
   "devDependencies": {
     "tsup": "^8.0.1",
     "typescript": "^5.5.4"
   },
   "keywords": [
-    "react-native",
-    "expo",
     "oauth",
     "auth",
-    "secure",
+    "google",
+    "web",
     "pkce",
-    "server-brokered",
-    "mobile-auth",
-    "authentication"
+    "authentication",
+    "typescript",
+    "browser"
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/torio/expo-server-auth.git"
+    "url": "https://github.com/torio/google-auth-web.git"
   },
   "bugs": {
-    "url": "https://github.com/torio/expo-server-auth/issues"
+    "url": "https://github.com/torio/google-auth-web/issues"
   },
-  "homepage": "https://github.com/torio/expo-server-auth#readme"
+  "homepage": "https://github.com/torio/google-auth-web#readme"
 }

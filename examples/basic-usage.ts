@@ -1,98 +1,51 @@
-import { SecureMobileOAuthClient } from 'expo-server-auth';
+import { GoogleWebAppOAuth } from '@torio/google-auth-web';
 
-// Example configuration for a React Native app
-const oauthClient = new SecureMobileOAuthClient({
-  // Your app's deep link scheme from app.json
-  scheme: 'com.yourcompany.yourapp',
-  
-  // Your authentication server URL
-  serverUrl: 'https://your-auth-server.com',
-  
-  // Optional: Add default parameters for every sign-in request
-  defaultInitiateParams: { 
-    appId: 'yourapp',
-    version: '1.0.0'
-  },
-  
-  // Optional: Custom callback path (defaults to 'auth')
-  callbackPath: 'oauth-callback',
-  
-  // Optional: Custom timeout (defaults to 90 seconds)
-  timeoutMs: 120000,
+// Initialize the OAuth client
+const oauth = new GoogleWebAppOAuth({
+  clientId: 'your-google-client-id.apps.googleusercontent.com',
+  redirectUri: 'https://yourapp.com/auth/callback',
+  scopes: ['openid', 'profile', 'email'],
 });
 
-// Example usage in a React component
-export const useGoogleSignIn = () => {
-  const signIn = async () => {
-    try {
-      const { token, user, expiresIn } = await oauthClient.signIn({
-        // Optional: Add specific parameters for this sign-in request
-        params: { 
-          loginHint: 'user@example.com',
-          prompt: 'select_account'
-        },
-        
-        // Optional: Success callback
-        onSuccess: (data) => {
-          console.log('✅ Sign-in successful!', data);
-          // Store token in secure storage
-          // Update app state
-          // Navigate to authenticated screen
-        },
-        
-        // Optional: Error callback
-        onError: (error) => {
-          console.warn('❌ Sign-in failed:', error.message);
-          // Show error message to user
-          // Reset loading state
-        }
-      });
-      
-      // Handle successful authentication
-      console.log('User authenticated:', user);
-      console.log('Session token:', token);
-      console.log('Expires in:', expiresIn, 'seconds');
-      
-      return { token, user, expiresIn };
-      
-    } catch (error) {
-      if (error instanceof Error) {
-        console.error('Sign-in error:', error.message);
-        
-        // Handle specific error types
-        if (error.message.includes('CANCELLED')) {
-          console.log('User cancelled the sign-in process');
-        } else if (error.message.includes('TIMEOUT')) {
-          console.log('Sign-in process timed out');
-        }
-      }
-      
-      throw error;
-    }
-  };
-
-  return { signIn };
-};
-
-// Example: Using the client directly
-export const handleDirectSignIn = async () => {
+// Example: Start the sign-in process
+async function handleSignIn() {
   try {
-    // Get the URL that will be opened in the browser
-    const authUrl = oauthClient.getInitiateUrl({ 
-      customParam: 'value' 
-    });
-    console.log('Auth URL:', authUrl);
-    
-    // Get the return URL that your server will redirect to
-    const returnUrl = oauthClient.getReturnUrl();
-    console.log('Return URL:', returnUrl);
-    
-    // Start the sign-in process
-    const result = await oauthClient.signIn();
-    return result;
-    
+    // This will redirect the user to Google's login page
+    await oauth.signIn();
   } catch (error) {
-    console.error('Direct sign-in failed:', error);
-    throw error;
+    console.error('Failed to initiate OAuth flow:', error);
   }
-};
+}
+
+// Example: Handle the callback (this would be on your callback page)
+function handleCallback() {
+  try {
+    const { code, codeVerifier } = oauth.handleRedirect();
+    
+    // Now you can send these to your server for token exchange
+    console.log('Authorization code:', code);
+    console.log('Code verifier:', codeVerifier);
+    
+    // Example server call:
+    // exchangeCodeWithServer(code, codeVerifier);
+  } catch (error) {
+    console.error('OAuth callback error:', error);
+  }
+}
+
+// Example: Server-side token exchange function
+async function exchangeCodeWithServer(code: string, codeVerifier: string) {
+  const response = await fetch('/api/auth/google/exchange', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ code, codeVerifier }),
+  });
+  
+  if (!response.ok) {
+    throw new Error('Failed to exchange code for token');
+  }
+  
+  const { token, user } = await response.json();
+  console.log('Authentication successful!', { token, user });
+  return { token, user };
+}
