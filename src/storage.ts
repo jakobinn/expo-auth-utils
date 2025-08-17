@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'torio_oauth_pkce';
+const STORAGE_KEY = 'jakobinn_oauth_pkce';
 
 interface StoredState {
   codeVerifier: string;

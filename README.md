@@ -1,4 +1,4 @@
-# @torio/google-auth-web
+# @jakobinn/expo-auth-utils
 
 A secure, reusable NPM package for handling Google OAuth in web applications using the PKCE (Proof Key for Code Exchange) flow.
 
@@ -14,7 +14,7 @@ A secure, reusable NPM package for handling Google OAuth in web applications usi
 ## Installation
 
 ```bash
-npm install @torio/google-auth-web
+npm install @jakobinn/expo-auth-utils
 ```
 
 ## Quick Start
@@ -22,14 +22,13 @@ npm install @torio/google-auth-web
 ### 1. Initialize the OAuth Client
 
 ```typescript
-import { GoogleWebAppOAuth } from '@torio/google-auth-web';
+import { GoogleWebAppOAuth } from '@jakobinn/expo-auth-utils';
 
 const oauth = new GoogleWebAppOAuth({
   clientId: 'your-google-client-id.apps.googleusercontent.com',
   redirectUri: 'https://yourapp.com/auth/callback',
   scopes: ['openid', 'profile', 'email'],
 });
-```
 
 ### 2. Start the Sign-In Process
 
@@ -43,7 +42,7 @@ await oauth.signIn();
 On your callback page (e.g., `/auth/callback`):
 
 ```typescript
-import { GoogleWebAppOAuth } from '@torio/google-auth-web';
+import { GoogleWebAppOAuth } from '@jakobinn/expo-auth-utils';
 
 const oauth = new GoogleWebAppOAuth({
   clientId: 'your-google-client-id.apps.googleusercontent.com',
@@ -67,7 +66,6 @@ try {
   // Handle authentication errors
   console.error('OAuth error:', error.message);
 }
-```
 
 ## Complete Example
 
@@ -75,7 +73,7 @@ try {
 
 ```tsx
 "use client";
-import { GoogleWebAppOAuth } from '@torio/google-auth-web';
+import { GoogleWebAppOAuth } from '@jakobinn/expo-auth-utils';
 
 const oauth = new GoogleWebAppOAuth({
   clientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!,
@@ -101,14 +99,13 @@ export default function LoginPage() {
     </div>
   );
 }
-```
 
 ### Callback Page (`/auth/callback`)
 
 ```tsx
 "use client";
 import { useEffect } from 'react';
-import { GoogleWebAppOAuth } from '@torio/google-auth-web';
+import { GoogleWebAppOAuth } from '@jakobinn/expo-auth-utils';
 
 const oauth = new GoogleWebAppOAuth({
   clientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!,

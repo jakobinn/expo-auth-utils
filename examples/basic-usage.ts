@@ -1,4 +1,4 @@
-import { GoogleWebAppOAuth } from '@torio/google-auth-web';
+import { GoogleWebAppOAuth } from '@jakobinn/expo-auth-utils';
 
 // Initialize the OAuth client
 const oauth = new GoogleWebAppOAuth({

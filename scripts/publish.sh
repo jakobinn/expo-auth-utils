@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Publish script for @torio/secure-google-oauth
+# Publish script for @jakobinn/secure-google-oauth
 # This script helps with versioning and publishing
 
 set -e

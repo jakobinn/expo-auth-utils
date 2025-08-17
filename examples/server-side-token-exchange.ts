@@ -1,7 +1,7 @@
 // This example shows how to handle the server-side token exchange
 // after receiving the authorization code and code verifier from the web client
 
-import type { AuthResult } from '@torio/google-auth-web';
+import type { AuthResult } from '@jakobinn/expo-auth-utils';
 
 // Example server endpoint handler (Express.js, Next.js API route, etc.)
 export async function handleGoogleTokenExchange(req: Request): Promise<Response> {

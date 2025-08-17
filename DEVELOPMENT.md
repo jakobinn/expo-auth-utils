@@ -1,15 +1,15 @@
 # Development Guide
 
-This guide covers the development workflow for the `@torio/google-auth-web` package.
+This guide covers the development workflow for the `@jakobinn/expo-auth-utils` package.
 
 ## Package Overview
 
-`@torio/google-auth-web` is a secure, reusable NPM package for handling Google OAuth in web applications using the PKCE (Proof Key for Code Exchange) flow. It provides a simple interface for implementing secure Google authentication in any web application.
+`@jakobinn/expo-auth-utils` is a secure, reusable NPM package for handling Google OAuth in web applications using the PKCE (Proof Key for Code Exchange) flow. It provides a simple interface for implementing secure Google authentication in any web application.
 
 ## Project Structure
 
 ```
-torio-google-auth-web/
+jakobinn-expo-auth-utils/
 ├── src/
 │   ├── GoogleWebAppOAuth.ts   # Main OAuth class
 │   ├── storage.ts             # Session storage helper
@@ -37,7 +37,7 @@ torio-google-auth-web/
 ```bash
 # Clone the repository
 git clone <repository-url>
-cd torio-google-auth-web
+cd jakobinn-expo-auth-utils
 
 # Install dependencies
 npm install
